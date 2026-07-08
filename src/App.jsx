@@ -1,17 +1,172 @@
 import { useMemo, useState } from "react";
 
+// ================= FULL MENU =================
+// Traditional curries come in 7 styles, each available with 4 protein options
+// at fixed prices per protein (same price regardless of style).
+const CURRY_STYLES = [
+  "Curry",
+  "Madras",
+  "Vindaloo",
+  "Dupiaza",
+  "Rogan Josh",
+  "Bhuna",
+  "Korma"
+];
+
+const CURRY_PROTEINS = [
+  { label: "Chicken", price: 8.95 },
+  { label: "Lamb", price: 10.95 },
+  { label: "King Prawn", price: 11.95 },
+  { label: "Vegetable", price: 8.5 }
+];
+
+const TRADITIONAL_CURRIES = CURRY_PROTEINS.flatMap(({ label, price }) =>
+  CURRY_STYLES.map((style) => ({
+    name: `${label} ${style}`,
+    price,
+    category: "Traditional Curries"
+  }))
+);
+
 const MENU = [
-  { name: "Chicken Korma", price: 9.95, category: "Curries" },
-  { name: "Chicken Madras", price: 9.95, category: "Curries" },
-  { name: "Chicken Bhuna", price: 9.95, category: "Curries" },
-  { name: "Lamb Curry", price: 10.95, category: "Curries" },
+  // ---- Starters: Vegetarian ----
+  { name: "Plain Poppadom", price: 0.7, category: "Starters - Vegetarian" },
+  { name: "Pickle Tray", price: 2.75, category: "Starters - Vegetarian" },
+  { name: "Vegetable Samosa (portion)", price: 3.95, category: "Starters - Vegetarian" },
+  { name: "Onion Bhajee", price: 3.95, category: "Starters - Vegetarian" },
+  { name: "Garlic & Mushroom Puri", price: 4.5, category: "Starters - Vegetarian" },
+  { name: "Vegetable Pakora", price: 3.95, category: "Starters - Vegetarian" },
+  { name: "Vegetarian Mix Platter for 2", price: 10.95, category: "Starters - Vegetarian" },
 
-  { name: "Pilau Rice", price: 3.5, category: "Rice" },
-  { name: "Boiled Rice", price: 3.2, category: "Rice" },
+  // ---- Starters: Non-Vegetarian ----
+  { name: "Chicken Tikka Puri", price: 4.5, category: "Starters - Non-Vegetarian" },
+  { name: "Meat Puri", price: 4.5, category: "Starters - Non-Vegetarian" },
+  { name: "Meat Samosa (portion)", price: 4.5, category: "Starters - Non-Vegetarian" },
+  { name: "Tandoori Chicken (Starter)", price: 4.5, category: "Starters - Non-Vegetarian" },
+  { name: "Chicken Tikka (Starter)", price: 4.5, category: "Starters - Non-Vegetarian" },
+  { name: "Seekh Kebab", price: 4.5, category: "Starters - Non-Vegetarian" },
+  { name: "Chicken Pakora", price: 4.5, category: "Starters - Non-Vegetarian" },
+  { name: "Mixed Tikka Kebab", price: 5.95, category: "Starters - Non-Vegetarian" },
+  { name: "Shaslik Kebab", price: 4.95, category: "Starters - Non-Vegetarian" },
+  { name: "Non-Veg Mix Platter for 2", price: 12.95, category: "Starters - Non-Vegetarian" },
 
-  { name: "Plain Naan", price: 2.95, category: "Bread" },
-  { name: "Garlic Naan", price: 3.5, category: "Bread" },
+  // ---- Starters: Seafood ----
+  { name: "Fish Pakora", price: 4.95, category: "Starters - Seafood" },
+  { name: "King Prawn Puri", price: 5.95, category: "Starters - Seafood" },
 
+  // ---- Traditional Curries (Curry/Madras/Vindaloo/Dupiaza/Rogan Josh/Bhuna/Korma) ----
+  ...TRADITIONAL_CURRIES,
+
+  // ---- Masala ----
+  { name: "Chicken Tikka Masala", price: 9.95, category: "Masala" },
+  { name: "King Prawn Masala", price: 10.95, category: "Masala" },
+  { name: "Mixed Vegetable Masala", price: 8.5, category: "Masala" },
+
+  // ---- Balti's ----
+  { name: "Chicken Kanghan Balti", price: 9.5, category: "Balti" },
+  { name: "Lamb Kanghan Balti", price: 10.95, category: "Balti" },
+  { name: "Chicken Rezzela Balti (Hot)", price: 9.5, category: "Balti" },
+  { name: "Lamb Rezzela Balti (Hot)", price: 10.95, category: "Balti" },
+  { name: "Chicken Rajpoot Balti", price: 9.5, category: "Balti" },
+  { name: "Lamb Rajpoot Balti", price: 10.95, category: "Balti" },
+  { name: "Chicken Jalladhri Balti", price: 9.5, category: "Balti" },
+  { name: "Lamb Jalladhri Balti", price: 10.95, category: "Balti" },
+  { name: "Chicken Wine Massala Balti", price: 9.5, category: "Balti" },
+  { name: "Lamb Wine Massala Balti", price: 10.95, category: "Balti" },
+  { name: "Chicken Balti", price: 9.5, category: "Balti" },
+  { name: "Lamb Balti", price: 10.95, category: "Balti" },
+
+  // ---- Biriani Dishes ----
+  { name: "Chicken Biriani", price: 10.95, category: "Biriani" },
+  { name: "Lamb Biriani", price: 11.95, category: "Biriani" },
+  { name: "King Prawn Biriani", price: 12.95, category: "Biriani" },
+  { name: "Vegetable Biriani", price: 9.95, category: "Biriani" },
+
+  // ---- Vegetarian Sides ----
+  { name: "Mixed Veg Bhajee", price: 4.95, category: "Vegetarian Sides" },
+  { name: "Spinach or Cauliflower Bhajee", price: 4.95, category: "Vegetarian Sides" },
+  { name: "Mushroom or Bhindi Bhajee", price: 4.95, category: "Vegetarian Sides" },
+  { name: "Tarka Daal", price: 4.95, category: "Vegetarian Sides" },
+  { name: "Saag Aloo", price: 4.95, category: "Vegetarian Sides" },
+  { name: "Bombay Potatoes", price: 4.95, category: "Vegetarian Sides" },
+  { name: "Methi or Saag Paneer", price: 4.95, category: "Vegetarian Sides" },
+  { name: "Masala Sauce", price: 3.95, category: "Vegetarian Sides" },
+  { name: "Fried Mushroom", price: 2.95, category: "Vegetarian Sides" },
+  { name: "Green Salad", price: 2.5, category: "Vegetarian Sides" },
+
+  // ---- Rice ----
+  { name: "Pillau Rice", price: 2.95, category: "Rice" },
+  { name: "Fried Rice", price: 3.95, category: "Rice" },
+  { name: "Garlic Rice", price: 3.95, category: "Rice" },
+  { name: "Vegetable or Peas Pillau", price: 3.95, category: "Rice" },
+  { name: "Mushroom or Egg Pillau", price: 3.95, category: "Rice" },
+  { name: "Keema Pillau", price: 3.95, category: "Rice" },
+  { name: "Shalimar Special Rice", price: 4.95, category: "Rice" },
+  { name: "Lemon Cashew Rice", price: 3.95, category: "Rice" },
+
+  // ---- Naan & Breads ----
+  { name: "Naan", price: 2.75, category: "Naan & Breads" },
+  { name: "Stuffed Vegetable Naan", price: 2.95, category: "Naan & Breads" },
+  { name: "Peshwari Naan", price: 2.95, category: "Naan & Breads" },
+  { name: "Garlic & Tomato Naan", price: 2.95, category: "Naan & Breads" },
+  { name: "Keema Naan", price: 2.95, category: "Naan & Breads" },
+  { name: "Cheese Naan", price: 2.95, category: "Naan & Breads" },
+  { name: "Cheese & Chilli Naan", price: 2.95, category: "Naan & Breads" },
+  { name: "Coriander Naan", price: 2.95, category: "Naan & Breads" },
+  { name: "Garlic & Cheese Naan", price: 2.95, category: "Naan & Breads" },
+  { name: "Special Naan", price: 4.25, category: "Naan & Breads" },
+  { name: "Paratha", price: 3.75, category: "Naan & Breads" },
+  { name: "Chapati", price: 1.95, category: "Naan & Breads" },
+  { name: "Tandoori Roti", price: 2.25, category: "Naan & Breads" },
+  { name: "Chips", price: 2.95, category: "Naan & Breads" },
+  { name: "Cucumber Raiter", price: 2.75, category: "Naan & Breads" },
+
+  // ---- Tandoori Specialities ----
+  { name: "Half Tandoori Chicken", price: 9.95, category: "Tandoori Specialities" },
+  { name: "Chicken Tikka (Tandoori)", price: 9.95, category: "Tandoori Specialities" },
+  { name: "Tandoori Mixed Grill", price: 12.95, category: "Tandoori Specialities" },
+  { name: "Chicken Shashlik", price: 10.95, category: "Tandoori Specialities" },
+  { name: "Lamb Shashlik", price: 11.95, category: "Tandoori Specialities" },
+
+  // ---- House Specialities ----
+  { name: "Chicken Garlic Chilli", price: 9.5, category: "House Specialities" },
+  { name: "Lamb Garlic Chilli", price: 10.95, category: "House Specialities" },
+  { name: "Chicken Jalfrezy", price: 9.5, category: "House Specialities" },
+  { name: "Lamb Jalfrezy", price: 10.95, category: "House Specialities" },
+  { name: "Chicken Saag Ghosht", price: 9.5, category: "House Specialities" },
+  { name: "Lamb Saag Ghosht", price: 10.95, category: "House Specialities" },
+  { name: "Chicken Malai Butter", price: 9.5, category: "House Specialities" },
+  { name: "Lamb Malai Butter", price: 10.95, category: "House Specialities" },
+  { name: "Chicken Macken Tikka", price: 9.5, category: "House Specialities" },
+  { name: "Lamb Macken Tikka", price: 10.95, category: "House Specialities" },
+  { name: "Chicken Desi", price: 9.95, category: "House Specialities" },
+  { name: "Lamb Desi", price: 10.95, category: "House Specialities" },
+
+  // ---- Chef's Recommendations ----
+  { name: "Chicken Karahi", price: 9.5, category: "Chef's Recommendations" },
+  { name: "Lamb Karahi", price: 10.95, category: "Chef's Recommendations" },
+  { name: "Chicken Shraab", price: 9.5, category: "Chef's Recommendations" },
+  { name: "Lamb Shraab", price: 10.95, category: "Chef's Recommendations" },
+  { name: "Chicken Achari Mazah Special", price: 9.5, category: "Chef's Recommendations" },
+  { name: "Lamb Achari Mazah Special", price: 10.95, category: "Chef's Recommendations" },
+  { name: "Moti Special", price: 10.95, category: "Chef's Recommendations" },
+
+  // ---- Seafood Mains ----
+  { name: "Desi Fish Curry", price: 11.95, category: "Seafood Mains" },
+
+  // ---- European Dishes ----
+  { name: "Fried Scampi", price: 9.95, category: "European Dishes" },
+  { name: "Chicken Nuggets", price: 9.5, category: "European Dishes" },
+  { name: "Chicken Omelette", price: 9.5, category: "European Dishes" },
+  { name: "Cheese Omelette", price: 9.5, category: "European Dishes" },
+  { name: "Special Omelette", price: 9.5, category: "European Dishes" },
+
+  // ---- Set Meals ----
+  { name: "Set Meal A - Vegetarian (For 2)", price: 34.95, category: "Set Meals" },
+  { name: "Set Meal B (For 2 Persons)", price: 39.95, category: "Set Meals" },
+  { name: "Set Meal C (For 4 Persons)", price: 79.95, category: "Set Meals" },
+
+  // ---- Drinks ----
   { name: "Coke", price: 1.5, category: "Drinks" }
 ];
 
