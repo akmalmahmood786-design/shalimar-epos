@@ -1,4 +1,33 @@
 import { useMemo, useState } from "react";
+import { jsPDF } from "jspdf";
+
+// ================= FULL MENU =================
+// Traditional curries come in 7 styles, each available with 4 protein options
+// at fixed prices per protein (same price regardless of style).
+const CURRY_STYLES = [
+  "Curry",
+  "Madras",
+  "Vindaloo",
+  "Dupiaza",
+  "Rogan Josh",
+  "Bhuna",
+  "Korma"
+];
+
+const CURRY_PROTEINS = [
+  { label: "Chicken", price: 8.95 },
+  { label: "Lamb", price: 10.95 },
+  { label: "King Prawn", price: 11.95 },
+  { label: "Vegetable", price: 8.5 }
+];
+
+const TRADITIONAL_CURRIES = CURRY_PROTEINS.flatMap(({ label, price }) =>
+  CURRY_STYLES.map((style) => ({
+    name: `${label} ${style}`,
+    price,
+    category: "Traditional Curries"
+  }))
+);
 
 // ================= FULL MENU =================
 // Traditional curries come in 7 styles, each available with 4 protein options
@@ -266,6 +295,80 @@ export default function App() {
     setShowCustomItem(false);
   };
 
+  // ================= PDF SLIP =================
+  const downloadOrderPdf = () => {
+    if (order.length === 0) {
+      alert("Add items to the order before creating a slip.");
+      return;
+    }
+
+    // 80mm receipt width in points (1mm ≈ 2.83pt), tall enough to fit any order
+    const pageWidthMm = 80;
+    const pageHeightMm = 200 + order.length * 8;
+
+    const doc = new jsPDF({
+      unit: "mm",
+      format: [pageWidthMm, pageHeightMm]
+    });
+
+    const marginX = 5;
+    let y = 10;
+    const lineHeight = 6;
+    const rightEdge = pageWidthMm - marginX;
+
+    const addLine = (text, opts = {}) => {
+      const { bold = false, size = 10, align = "left", gap = lineHeight } = opts;
+      doc.setFont("helvetica", bold ? "bold" : "normal");
+      doc.setFontSize(size);
+
+      if (align === "right") {
+        doc.text(text, rightEdge, y, { align: "right" });
+      } else if (align === "center") {
+        doc.text(text, pageWidthMm / 2, y, { align: "center" });
+      } else {
+        doc.text(text, marginX, y);
+      }
+      y += gap;
+    };
+
+    const addDivider = () => {
+      doc.setLineWidth(0.2);
+      doc.line(marginX, y, rightEdge, y);
+      y += 4;
+    };
+
+    addLine("The Shalimar", { bold: true, size: 16, align: "center", gap: 8 });
+    addLine(type.toUpperCase(), { bold: true, size: 12, align: "center", gap: 7 });
+    addDivider();
+
+    addLine(`Name: ${customer.name || "-"}`);
+    addLine(`Phone: ${customer.phone || "-"}`);
+    if (type === "delivery") {
+      addLine(`Address: ${customer.address || "-"}`);
+    }
+    addLine(`Date: ${new Date().toLocaleString()}`, { size: 9, gap: 7 });
+    addDivider();
+
+    order.forEach((item) => {
+      addLine(`${item.qty}x ${item.name}`);
+      addLine(`£${(item.qty * item.price).toFixed(2)}`, { align: "right", gap: 2 });
+      y += 3;
+    });
+
+    addDivider();
+
+    addLine(`Subtotal: £${subtotal.toFixed(2)}`, { align: "right" });
+
+    if (type === "delivery") {
+      addLine(`Delivery: £${Number(deliveryCharge).toFixed(2)}`, { align: "right" });
+    }
+
+    addLine(`TOTAL: £${total.toFixed(2)}`, { bold: true, size: 13, align: "right", gap: 8 });
+
+    const blobUrl = doc.output("bloburl");
+    window.open(blobUrl, "_blank");
+  };
+
   // ================= HISTORY SCREEN =================
   if (step === 99) {
     return (
@@ -448,6 +551,21 @@ export default function App() {
         <h2 style={{ color: "#00ff99" }}>
           TOTAL: £{total.toFixed(2)}
         </h2>
+
+        <button
+          style={{
+            width: "100%",
+            padding: 12,
+            marginTop: 10,
+            background: "#fff",
+            border: "none",
+            fontWeight: "bold",
+            borderRadius: 4
+          }}
+          onClick={downloadOrderPdf}
+        >
+          📄 Download Slip (PDF)
+        </button>
 
         <button
           style={{
